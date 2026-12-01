@@ -3,140 +3,950 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Credit Risk Assessment System</title>
+  <title>Intelligent Credit-Risk Assessment | Batch 2X14</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .container { max-width: 1050px; margin: 0 auto; }
-    h1 { margin: 0 0 4px; font-size: 1.6rem; }
-    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid #334155; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
-    input, select {
-      width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid #475569; background: #0f172a; color: var(--text);
+    :root {
+      --bg: #151722;
+      --surface: #1e2130;
+      --surface2: #161824;
+      --border: #2e3348;
+      --text: #f8fafc;
+      --muted: #9aa3b8;
+      --pink: #f472b6;
+      --blue: #93c5fd;
+      --emerald: #10b981;
+      --emerald-dark: #065f46;
+      --amber: #f59e0b;
+      --red: #ef4444;
     }
-    button {
-      margin-top: 16px; width: 100%; padding: 11px; border: none; border-radius: 8px;
-      background: var(--accent); color: white; font-weight: 600; cursor: pointer; font-size: 1rem;
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
-    button:hover { opacity: 0.92; }
-    .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 1.1rem; }
-    .Low { background: #166534; color: #dcfce7; }
-    .Medium { background: #92400e; color: #fef3c7; }
-    .High { background: #991b1b; color: #fee2e2; }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
-    .metric-box { background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; }
-    .metric-box small { color: var(--muted); display: block; }
-    .metric-box strong { font-size: 1.05rem; }
-    .flag { background: #451a1a; border-left: 3px solid #ef4444; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 0.88rem; }
-    .ok { background: #143322; border-left: 3px solid #22c55e; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 0.88rem; }
-    .history-item { padding: 8px 0; border-bottom: 1px solid #334155; font-size: 0.88rem; color: var(--muted); }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at top left, rgba(147, 197, 253, 0.12), transparent 38%),
+        radial-gradient(circle at top right, rgba(244, 114, 182, 0.14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 26px 20px 40px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--pink);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.95rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--blue), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 0.93rem;
+    }
+
+    .presets {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      background: var(--surface);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--pink);
+      color: #fff;
+    }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 900px) {
+      .pipeline {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .pipeline {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      transition: 0.25s;
+    }
+
+    .pipe-step.active {
+      background: linear-gradient(145deg, #064e3b, #065f46);
+      border-color: var(--emerald);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.18);
+    }
+
+    .pipe-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .pipe-step.active .pipe-tag {
+      color: #a7f3d0;
+    }
+
+    .pipe-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin: 4px 0 3px;
+      color: #fff;
+    }
+
+    .pipe-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    .pipe-step.active .pipe-sub {
+      color: #d1fae5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      padding: 22px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+    }
+
+    .card h3 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pill-mini {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.14);
+      color: var(--pink);
+      border: 1px solid rgba(244, 114, 182, 0.3);
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #383e57;
+      background: var(--surface2);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.16);
+    }
+
+    .btn-primary {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #ec4899, #6366f1);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.98rem;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.93;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-sec {
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: #e2e8f0;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .btn-sec:hover {
+      border-color: var(--emerald);
+      color: #fff;
+    }
+
+    .btn-pdf {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border: none;
+      color: #fff;
+    }
+
+    .header-res {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .Low {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .Medium {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .High {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .score-wrap {
+      margin: 14px 0;
+    }
+
+    .bar-bg {
+      height: 10px;
+      background: var(--surface2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .bar-fill {
+      height: 100%;
+      transition: width 0.45s ease;
+      border-radius: 999px;
+    }
+
+    .probs {
+      display: grid;
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .prob-item {
+      font-size: 0.82rem;
+    }
+
+    .prob-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    @media (max-width: 600px) {
+      .metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .metric-box {
+      background: var(--surface2);
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .metric-box small {
+      color: var(--muted);
+      display: block;
+      font-size: 0.74rem;
+      margin-bottom: 3px;
+    }
+
+    .metric-box strong {
+      font-size: 1.02rem;
+      color: #fff;
+    }
+
+    .policy-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .policy-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+
+    .policy-pass {
+      border-left: 3px solid var(--emerald);
+      color: #d1fae5;
+    }
+
+    .policy-fail {
+      border-left: 3px solid var(--red);
+      color: #fecaca;
+    }
+
+    .rec-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--surface2);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.87rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    #printSheet {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        color: #111;
+        padding: 0;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #printSheet {
+        display: block !important;
+        padding: 26px;
+        font-family: Arial, sans-serif;
+        color: #111;
+      }
+
+      .p-header {
+        border-bottom: 2px solid #1e2130;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+      }
+
+      .p-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 12px 0;
+      }
+
+      .p-box {
+        border: 1px solid #cbd5e1;
+        padding: 10px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .p-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 14px 0;
+        font-size: 13px;
+      }
+
+      .p-table th,
+      .p-table td {
+        border: 1px solid #cbd5e1;
+        padding: 8px 10px;
+        text-align: left;
+      }
+
+      .p-table th {
+        background: #f1f5f9;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Credit Risk Assessment System</h1>
-    <div class="subtitle">Live Web Deployment • Yuvraj OOP + Nakul ML + Kashjot Financial Policy Engine</div>
+  <div class="container no-print">
+    <div class="hero">
+      <div>
+        <div class="kicker">Object-Oriented Programming Using Python • Batch 2X14</div>
+        <h1 class="title">Intelligent Credit-Risk Assessment</h1>
+        <div class="subtitle">Two Front Ends, One Object-Oriented Core • Live FastAPI Portal + OOP Policy Engine</div>
+      </div>
+      <div class="presets">
+        <button type="button" class="preset-btn" onclick="fillDemo('low')">Load Low-Risk Profile</button>
+        <button type="button" class="preset-btn" onclick="fillDemo('high')">Load High-Risk Profile</button>
+      </div>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-step" id="step1">
+        <div class="pipe-tag">01 • Intake</div>
+        <div class="pipe-title">ApplicantFactory</div>
+        <div class="pipe-sub" id="step1Sub">Maps input to Applicant subclass</div>
+      </div>
+      <div class="pipe-step" id="step2">
+        <div class="pipe-tag">02 • ML Engine</div>
+        <div class="pipe-title">RiskAnalyzer + RF</div>
+        <div class="pipe-sub" id="step2Sub">Stratified RandomForest scoring</div>
+      </div>
+      <div class="pipe-step" id="step3">
+        <div class="pipe-tag">03 • Guardrails</div>
+        <div class="pipe-title">LoanPolicyEngine</div>
+        <div class="pipe-sub" id="step3Sub">EMI, DTI &amp; 3 deterministic rules</div>
+      </div>
+      <div class="pipe-step" id="step4">
+        <div class="pipe-tag">04 • Output</div>
+        <div class="pipe-title">Advisory &amp; Report</div>
+        <div class="pipe-sub" id="step4Sub">DecisionAdvisor + PDF / JSON</div>
+      </div>
+    </div>
 
     <div class="grid">
       <form class="card" id="loanForm">
-        <h3 style="margin-top:0">Applicant Details</h3>
-        <label>Full Name</label><input id="full_name" required value="Aarav Sharma" />
-        <label>Age (18–100)</label><input id="age" type="number" required value="28" />
-        <label>Annual Income (₹)</label><input id="annual_income" type="number" required value="800000" />
-        <label>Employment Type</label>
-        <select id="employment_type">
-          <option>Salaried</option><option>Self-employed</option><option>Business</option><option>Student</option><option>Unemployed</option>
-        </select>
-        <label>Loan Amount Requested (₹)</label><input id="loan_amount" type="number" required value="500000" />
-        <label>Loan Term (months)</label><input id="loan_term_months" type="number" required value="36" />
-        <label>Credit Score (300–900)</label><input id="credit_score" type="number" required value="720" />
-        <label>Existing Debt (₹)</label><input id="existing_debt" type="number" required value="100000" />
-        <label>Dependents</label><input id="dependents" type="number" required value="1" />
-        <button type="submit" id="submitBtn">Assess Credit Risk</button>
+        <h3>Multivariate Applicant Intake <span class="pill-mini">9 Signal Fields</span></h3>
+        <div class="form-grid">
+          <div class="full">
+            <label for="full_name">Full Name</label>
+            <input id="full_name" required value="Aarav Sharma" />
+          </div>
+          <div>
+            <label for="age">Age (18-100)</label>
+            <input id="age" type="number" min="18" max="100" required value="28" />
+          </div>
+          <div>
+            <label for="employment_type">Employment Type</label>
+            <select id="employment_type">
+              <option>Salaried</option>
+              <option>Self-employed</option>
+              <option>Business</option>
+              <option>Student</option>
+              <option>Unemployed</option>
+            </select>
+          </div>
+          <div>
+            <label for="annual_income">Annual Income (₹)</label>
+            <input id="annual_income" type="number" min="0" required value="800000" />
+          </div>
+          <div>
+            <label for="existing_debt">Existing Debt (₹)</label>
+            <input id="existing_debt" type="number" min="0" required value="100000" />
+          </div>
+          <div>
+            <label for="loan_amount">Loan Amount (₹)</label>
+            <input id="loan_amount" type="number" min="1" required value="500000" />
+          </div>
+          <div>
+            <label for="loan_term_months">Loan Term (Months)</label>
+            <input id="loan_term_months" type="number" min="1" required value="36" />
+          </div>
+          <div>
+            <label for="credit_score">Credit Score (300-900)</label>
+            <input id="credit_score" type="number" min="300" max="900" required value="720" />
+          </div>
+          <div>
+            <label for="dependents">Dependents</label>
+            <input id="dependents" type="number" min="0" required value="1" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="submitBtn">Run Dual Evaluation Pipeline</button>
       </form>
 
       <div>
-        <div class="card" id="resultCard">
-          <h3 style="margin-top:0">Assessment Result</h3>
-          <div id="resultBody" style="color: var(--muted)">Submit the form to run ML prediction + policy checks.</div>
+        <div class="card">
+          <h3>Unified Verdict &amp; Policy Check <span class="pill-mini">CreditRiskSystem</span></h3>
+          <div id="resultBody" style="color: var(--muted); font-size: 0.92rem;">
+            Submit applicant details or load a demo profile to execute ApplicantFactory, RandomForest RiskAnalyzer, and LoanPolicyEngine.
+          </div>
+          <div class="btn-row" id="exportRow" style="display: none;">
+            <button type="button" class="btn-sec btn-pdf" id="pdfBtn">Download / Print PDF Report</button>
+            <button type="button" class="btn-sec" id="jsonBtn">Download JSON Report</button>
+          </div>
         </div>
 
         <div class="card" style="margin-top: 20px;">
-          <h3 style="margin-top:0">Recent Checks (Browser Session)</h3>
-          <div id="historyList" style="color: var(--muted)">No assessments yet.</div>
+          <h3>Saved Session History <span class="pill-mini">Browser Storage</span></h3>
+          <div id="historyList" style="color: var(--muted); font-size: 0.88rem;">No assessments run yet.</div>
         </div>
       </div>
     </div>
+
+    <div class="footer">
+      <div>
+        <strong>Team Batch 2X14:</strong>
+        Dhruv Garg (1025250104) • Yuvraj Singh (1025250118) • Kashjot Singh (1025250119) • Nakul Manchanda (1025250257)
+      </div>
+      <div>Desktop GUI (CustomTkinter + SQLite) &amp; Web Portal (FastAPI + Vercel)</div>
+    </div>
   </div>
 
-  <script>
-    const historyKey = "credit_risk_history_v1";
+  <div id="printSheet"></div>
 
-    function renderHistory() {
-      const items = JSON.parse(localStorage.getItem(historyKey) || "[]");
-      const box = document.getElementById("historyList");
-      if (!items.length) { box.textContent = "No assessments yet."; return; }
-      box.innerHTML = items.map(i =>
-        `<div class="history-item"><strong>${i.name}</strong> • ₹${Number(i.loan).toLocaleString("en-IN")} • <strong>${i.risk}</strong> (${i.score}/100)</div>`
-      ).join("");
+  <script>
+    const historyKey = 'credit_risk_history_2x14';
+    let latestData = null;
+
+    function fillDemo(type) {
+      if (type === 'low') {
+        document.getElementById('full_name').value = 'Aarav Sharma';
+        document.getElementById('age').value = 31;
+        document.getElementById('employment_type').value = 'Salaried';
+        document.getElementById('annual_income').value = 1200000;
+        document.getElementById('existing_debt').value = 40000;
+        document.getElementById('loan_amount').value = 350000;
+        document.getElementById('loan_term_months').value = 36;
+        document.getElementById('credit_score').value = 790;
+        document.getElementById('dependents').value = 1;
+      } else {
+        document.getElementById('full_name').value = 'Rohan Verma';
+        document.getElementById('age').value = 24;
+        document.getElementById('employment_type').value = 'Unemployed';
+        document.getElementById('annual_income').value = 240000;
+        document.getElementById('existing_debt').value = 160000;
+        document.getElementById('loan_amount').value = 500000;
+        document.getElementById('loan_term_months').value = 24;
+        document.getElementById('credit_score').value = 480;
+        document.getElementById('dependents').value = 3;
+      }
     }
 
-    document.getElementById("loanForm").addEventListener("submit", async (e) => {
+    function updatePipeline(payload, data) {
+      const r = data.report || {};
+      const f = data.financials || {};
+      const subClass =
+        payload.employment_type === 'Salaried'
+          ? 'SalariedApplicant'
+          : payload.employment_type === 'Student'
+            ? 'StudentApplicant'
+            : payload.employment_type === 'Unemployed'
+              ? 'UnemployedApplicant'
+              : 'SelfEmployedApplicant';
+
+      document.getElementById('step1').classList.add('active');
+      document.getElementById('step2').classList.add('active');
+      document.getElementById('step3').classList.add('active');
+      document.getElementById('step4').classList.add('active');
+
+      document.getElementById('step1Sub').textContent = `Created ${subClass} (${r.employment_profile || payload.employment_type})`;
+      document.getElementById('step2Sub').textContent = `${data.risk_level} Risk (${data.risk_score}/100)`;
+      document.getElementById('step3Sub').textContent = f.policy_passed
+        ? 'All 3 PolicyRules Passed'
+        : `${(f.policy_flags || []).length} PolicyRule Flagged`;
+      document.getElementById('step4Sub').textContent = `Report ${r.application_id || 'Ready'}`;
+    }
+
+    function renderHistory() {
+      const items = JSON.parse(localStorage.getItem(historyKey) || '[]');
+      const box = document.getElementById('historyList');
+      if (!items.length) {
+        box.textContent = 'No assessments run yet.';
+        return;
+      }
+      box.innerHTML = items
+        .map(
+          (i) => `
+            <div class="history-item">
+              <span><strong>${i.name}</strong> • ₹${Number(i.loan).toLocaleString('en-IN')} • ${i.emp}</span>
+              <span class="badge ${i.risk}" style="padding: 2px 9px; font-size: 0.76rem;">${i.risk} (${i.score}/100)</span>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    function buildPrintSheet(payload, data) {
+      const f = data.financials;
+      const p = data.probabilities || {};
+      const r = data.report || {};
+      const flags = f.policy_passed ? 'All 3 PolicyRule checks passed' : f.policy_flags.join(' | ');
+
+      document.getElementById('printSheet').innerHTML = `
+        <div class="p-header">
+          <div>
+            <h2 style="margin: 0;">CREDIT RISK ASSESSMENT REPORT</h2>
+            <small>Object-Oriented Python &amp; Machine Learning • Batch 2X14</small>
+          </div>
+          <div style="text-align: right; font-size: 12px;">
+            <div><strong>Report ID:</strong> ${r.application_id || 'N/A'}</div>
+            <div><strong>Generated:</strong> ${new Date().toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="p-box">
+            <strong>Applicant Profile (${r.employment_profile || payload.employment_type})</strong><br />
+            Name: ${payload.full_name}<br />
+            Age: ${payload.age} years<br />
+            Employment: ${payload.employment_type}<br />
+            Dependents: ${payload.dependents}
+          </div>
+          <div class="p-box">
+            <strong>Financial &amp; Loan Request</strong><br />
+            Annual Income: ₹${payload.annual_income.toLocaleString('en-IN')}<br />
+            Existing Debt: ₹${payload.existing_debt.toLocaleString('en-IN')}<br />
+            Loan Amount: ₹${payload.loan_amount.toLocaleString('en-IN')} (${payload.loan_term_months} mo)<br />
+            Credit Score: ${payload.credit_score}
+          </div>
+        </div>
+
+        <table class="p-table">
+          <tr>
+            <th>Evaluation Layer</th>
+            <th>Outcome</th>
+          </tr>
+          <tr>
+            <td>ML Risk Category &amp; Score</td>
+            <td><strong>${data.risk_level} Risk</strong> (${data.risk_score} / 100)</td>
+          </tr>
+          <tr>
+            <td>ML Classifier</td>
+            <td>${data.model_name || 'Random Forest'}</td>
+          </tr>
+          <tr>
+            <td>Probability Distribution</td>
+            <td>
+              Low: ${((p.Low || 0) * 100).toFixed(1)}% |
+              Medium: ${((p.Medium || 0) * 100).toFixed(1)}% |
+              High: ${((p.High || 0) * 100).toFixed(1)}%
+            </td>
+          </tr>
+          <tr>
+            <td>Estimated Monthly EMI (10.5% p.a.)</td>
+            <td>₹${f.monthly_emi.toLocaleString('en-IN')} / month</td>
+          </tr>
+          <tr>
+            <td>Debt-to-Income Ratio (DTI)</td>
+            <td>${f.dti_percent}% (Max policy ceiling: 55%)</td>
+          </tr>
+          <tr>
+            <td>Loan-to-Income Ratio (LTI)</td>
+            <td>${f.lti_ratio}x</td>
+          </tr>
+          <tr>
+            <td>LoanPolicyEngine Guardrails</td>
+            <td>${flags}</td>
+          </tr>
+        </table>
+
+        <div class="p-box">
+          <strong>DecisionAdvisor Recommendation</strong><br />
+          ${data.recommendation}
+        </div>
+
+        <p style="font-size: 11px; color: #475569; margin-top: 16px;">
+          Team Batch 2X14: Dhruv Garg (1025250104), Yuvraj Singh (1025250118), Kashjot Singh (1025250119), Nakul Manchanda (1025250257). Decision-support report only.
+        </p>
+      `;
+    }
+
+    document.getElementById('pdfBtn').addEventListener('click', () => {
+      if (latestData) window.print();
+    });
+
+    document.getElementById('jsonBtn').addEventListener('click', () => {
+      if (!latestData || !latestData.report) return;
+      const blob = new Blob([JSON.stringify(latestData.report, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${latestData.report.application_id || 'credit_report'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('loanForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = document.getElementById("submitBtn");
-      btn.textContent = "Assessing..."; btn.disabled = true;
+      const btn = document.getElementById('submitBtn');
+      const exp = document.getElementById('exportRow');
+      btn.textContent = 'Running Pipeline...';
+      btn.disabled = true;
 
       const payload = {
-        full_name: document.getElementById("full_name").value,
-        age: Number(document.getElementById("age").value),
-        annual_income: Number(document.getElementById("annual_income").value),
-        employment_type: document.getElementById("employment_type").value,
-        loan_amount: Number(document.getElementById("loan_amount").value),
-        loan_term_months: Number(document.getElementById("loan_term_months").value),
-        credit_score: Number(document.getElementById("credit_score").value),
-        existing_debt: Number(document.getElementById("existing_debt").value),
-        dependents: Number(document.getElementById("dependents").value),
+        full_name: document.getElementById('full_name').value,
+        age: Number(document.getElementById('age').value),
+        annual_income: Number(document.getElementById('annual_income').value),
+        employment_type: document.getElementById('employment_type').value,
+        loan_amount: Number(document.getElementById('loan_amount').value),
+        loan_term_months: Number(document.getElementById('loan_term_months').value),
+        credit_score: Number(document.getElementById('credit_score').value),
+        existing_debt: Number(document.getElementById('existing_debt').value),
+        dependents: Number(document.getElementById('dependents').value)
       };
 
       try {
-        const res = await fetch("/api/assess", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+        const res = await fetch('/api/assess', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Request failed");
+        if (!res.ok) throw new Error(data.detail || 'Request failed');
+
+        latestData = data;
+        exp.style.display = 'grid';
+        updatePipeline(payload, data);
+        buildPrintSheet(payload, data);
 
         const f = data.financials;
-        const flagsHtml = f.policy_passed
-          ? `<div class="ok">All banking policy guardrails passed.</div>`
-          : f.policy_flags.map(msg => `<div class="flag">${msg}</div>`).join("");
+        const p = data.probabilities || {};
+        const flags = f.policy_flags || [];
+        const r1 = flags.find((x) => x.includes('Credit score'));
+        const r2 = flags.find((x) => x.includes('Debt-to-Income'));
+        const r3 = flags.find((x) => x.includes('Unemployed'));
+        const scoreColor =
+          data.risk_level === 'Low'
+            ? 'var(--emerald)'
+            : data.risk_level === 'Medium'
+              ? 'var(--amber)'
+              : 'var(--red)';
 
-        document.getElementById("resultBody").innerHTML = `
-          <span class="badge ${data.risk_level}">${data.risk_level} Risk</span>
-          <span style="margin-left:10px;color:var(--muted)">Score: <strong>${data.risk_score}/100</strong></span>
-          <div class="metrics">
-            <div class="metric-box"><small>Est. EMI</small><strong>₹${f.monthly_emi.toLocaleString("en-IN")}</strong></div>
-            <div class="metric-box"><small>Debt-to-Income</small><strong>${f.dti_percent}%</strong></div>
-            <div class="metric-box"><small>Loan-to-Income</small><strong>${f.lti_ratio}x</strong></div>
+        document.getElementById('resultBody').innerHTML = `
+          <div class="header-res">
+            <span class="badge ${data.risk_level}">${data.risk_level} Risk</span>
+            <span style="color: var(--muted); font-size: 0.84rem;">${data.model_name || ''}</span>
           </div>
-          ${flagsHtml}
-          <p style="font-size:0.9rem; line-height:1.45; margin-top:12px;">${data.recommendation}</p>
+
+          <div class="score-wrap">
+            <div class="prob-head">
+              <span>Continuous Risk Score</span>
+              <strong>${data.risk_score} / 100</strong>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width: ${data.risk_score}%; background: ${scoreColor};"></div>
+            </div>
+          </div>
+
+          <div class="probs">
+            <div class="prob-item">
+              <div class="prob-head">
+                <span>Low Risk Probability</span>
+                <span>${((p.Low || 0) * 100).toFixed(1)}%</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width: ${(p.Low || 0) * 100}%; background: var(--emerald);"></div>
+              </div>
+            </div>
+            <div class="prob-item">
+              <div class="prob-head">
+                <span>Medium Risk Probability</span>
+                <span>${((p.Medium || 0) * 100).toFixed(1)}%</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width: ${(p.Medium || 0) * 100}%; background: var(--amber);"></div>
+              </div>
+            </div>
+            <div class="prob-item">
+              <div class="prob-head">
+                <span>High Risk Probability</span>
+                <span>${((p.High || 0) * 100).toFixed(1)}%</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fill" style="width: ${(p.High || 0) * 100}%; background: var(--red);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric-box"><small>Monthly EMI</small><strong>₹${f.monthly_emi.toLocaleString('en-IN')}</strong></div>
+            <div class="metric-box"><small>DTI Ratio</small><strong>${f.dti_percent}%</strong></div>
+            <div class="metric-box"><small>LTI Ratio</small><strong>${f.lti_ratio}x</strong></div>
+            <div class="metric-box"><small>Monthly Income</small><strong>₹${f.monthly_income.toLocaleString('en-IN')}</strong></div>
+          </div>
+
+          <div class="policy-list">
+            <div class="policy-row ${r1 ? 'policy-fail' : 'policy-pass'}">
+              <span>1. MinCreditScoreRule (threshold 580)</span>
+              <strong>${r1 ? 'FLAGGED' : 'PASS'}</strong>
+            </div>
+            <div class="policy-row ${r2 ? 'policy-fail' : 'policy-pass'}">
+              <span>2. MaxDebtToIncomeRule (ceiling 55%)</span>
+              <strong>${r2 ? 'FLAGGED' : 'PASS'}</strong>
+            </div>
+            <div class="policy-row ${r3 ? 'policy-fail' : 'policy-pass'}">
+              <span>3. EmploymentStabilityRule (co-signer check)</span>
+              <strong>${r3 ? 'FLAGGED' : 'PASS'}</strong>
+            </div>
+          </div>
+
+          <div class="rec-box">
+            <strong>DecisionAdvisor:</strong> ${data.recommendation}
+          </div>
         `;
 
-        const prev = JSON.parse(localStorage.getItem(historyKey) || "[]");
-        prev.unshift({ name: payload.full_name, loan: payload.loan_amount, risk: data.risk_level, score: data.risk_score });
+        const prev = JSON.parse(localStorage.getItem(historyKey) || '[]');
+        prev.unshift({
+          name: payload.full_name,
+          loan: payload.loan_amount,
+          emp: payload.employment_type,
+          risk: data.risk_level,
+          score: data.risk_score
+        });
         localStorage.setItem(historyKey, JSON.stringify(prev.slice(0, 6)));
         renderHistory();
       } catch (err) {
-        document.getElementById("resultBody").innerHTML = `<div class="flag">${err.message}</div>`;
+        exp.style.display = 'none';
+        document.getElementById('resultBody').innerHTML = `
+          <div class="policy-row policy-fail">
+            <span>${err.message}</span>
+            <strong>ERROR</strong>
+          </div>
+        `;
       } finally {
-        btn.textContent = "Assess Credit Risk"; btn.disabled = false;
+        btn.textContent = 'Run Dual Evaluation Pipeline';
+        btn.disabled = false;
       }
     });
 
