@@ -1,146 +1,410 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Credit Risk Assessment System</title>
-  <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #3b82f6; }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .container { max-width: 1050px; margin: 0 auto; }
-    h1 { margin: 0 0 4px; font-size: 1.6rem; }
-    .subtitle { color: var(--muted); margin-bottom: 24px; font-size: 0.95rem; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid #334155; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
-    input, select {
-      width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid #475569; background: #0f172a; color: var(--text);
-    }
-    button {
-      margin-top: 16px; width: 100%; padding: 11px; border: none; border-radius: 8px;
-      background: var(--accent); color: white; font-weight: 600; cursor: pointer; font-size: 1rem;
-    }
-    button:hover { opacity: 0.92; }
-    .badge { display: inline-block; padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 1.1rem; }
-    .Low { background: #166534; color: #dcfce7; }
-    .Medium { background: #92400e; color: #fef3c7; }
-    .High { background: #991b1b; color: #fee2e2; }
-    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
-    .metric-box { background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; }
-    .metric-box small { color: var(--muted); display: block; }
-    .metric-box strong { font-size: 1.05rem; }
-    .flag { background: #451a1a; border-left: 3px solid #ef4444; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 0.88rem; }
-    .ok { background: #143322; border-left: 3px solid #22c55e; padding: 8px 10px; margin-top: 8px; border-radius: 4px; font-size: 0.88rem; }
-    .history-item { padding: 8px 0; border-bottom: 1px solid #334155; font-size: 0.88rem; color: var(--muted); }
-  </style>
+  <title>Credit Card Fraud Detection — OOPS Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
-  <div class="container">
-    <h1>Credit Risk Assessment System</h1>
-    <div class="subtitle">Live Web Deployment • Yuvraj OOP + Nakul ML + Kashjot Financial Policy Engine</div>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
 
-    <div class="grid">
-      <form class="card" id="loanForm">
-        <h3 style="margin-top:0">Applicant Details</h3>
-        <label>Full Name</label><input id="full_name" required value="Aarav Sharma" />
-        <label>Age (18–100)</label><input id="age" type="number" required value="28" />
-        <label>Annual Income (₹)</label><input id="annual_income" type="number" required value="800000" />
-        <label>Employment Type</label>
-        <select id="employment_type">
-          <option>Salaried</option><option>Self-employed</option><option>Business</option><option>Student</option><option>Unemployed</option>
-        </select>
-        <label>Loan Amount Requested (₹)</label><input id="loan_amount" type="number" required value="500000" />
-        <label>Loan Term (months)</label><input id="loan_term_months" type="number" required value="36" />
-        <label>Credit Score (300–900)</label><input id="credit_score" type="number" required value="720" />
-        <label>Existing Debt (₹)</label><input id="existing_debt" type="number" required value="100000" />
-        <label>Dependents</label><input id="dependents" type="number" required value="1" />
-        <button type="submit" id="submitBtn">Assess Credit Risk</button>
-      </form>
-
-      <div>
-        <div class="card" id="resultCard">
-          <h3 style="margin-top:0">Assessment Result</h3>
-          <div id="resultBody" style="color: var(--muted)">Submit the form to run ML prediction + policy checks.</div>
+  <!-- Top Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 font-bold text-lg">
+          FD
         </div>
-
-        <div class="card" style="margin-top: 20px;">
-          <h3 style="margin-top:0">Recent Checks (Browser Session)</h3>
-          <div id="historyList" style="color: var(--muted)">No assessments yet.</div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">Credit Card Fraud Detection</h1>
+          <p class="text-xs text-slate-400">OOPS Project Analytics &amp; Real-Time Rule Monitor</p>
         </div>
       </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 transition text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg">
+          Upload CSV / JSON
+          <input id="fileInput" type="file" accept=".csv,.json" class="hidden" />
+        </label>
+        <button id="resetBtn" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 transition text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-lg">
+          Reset Demo Data
+        </button>
+      </div>
     </div>
-  </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Total Transactions</p>
+        <p id="kpiTotal" class="text-3xl font-bold text-white mt-2">0</p>
+        <p class="text-xs text-slate-500 mt-1">Processed records</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Legitimate</p>
+        <p id="kpiSafe" class="text-3xl font-bold text-emerald-400 mt-2">0</p>
+        <p class="text-xs text-slate-500 mt-1">Verified safe activity</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Fraud Alerts</p>
+        <div class="flex items-baseline gap-2 mt-2">
+          <p id="kpiFraud" class="text-3xl font-bold text-rose-400">0</p>
+          <span id="kpiRate" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-400">0%</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-1">Flagged suspicious transactions</p>
+      </div>
+
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Flagged Amount</p>
+        <p id="kpiAmount" class="text-3xl font-bold text-amber-400 mt-2">$0</p>
+        <p class="text-xs text-slate-500 mt-1">Potential fraud exposure prevented</p>
+      </div>
+    </section>
+
+    <!-- Charts + Live Simulator -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Doughnut Chart -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+        <h2 class="text-sm font-semibold text-slate-200 mb-4">Fraud vs Legitimate Share</h2>
+        <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Bar Chart -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col">
+        <h2 class="text-sm font-semibold text-slate-200 mb-4">Transactions by Amount Range</h2>
+        <div class="relative flex-1 min-h-[240px]">
+          <canvas id="amountChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Live OOPS Rule Simulator -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+        <h2 class="text-sm font-semibold text-slate-200 mb-1">Test New Transaction</h2>
+        <p class="text-xs text-slate-400 mb-4">Simulates rule-based OOPS fraud evaluation</p>
+
+        <form id="simForm" class="space-y-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Card ID / Last 4 Digits</label>
+            <input id="simCard" type="text" required placeholder="e.g. **** 4821" value="**** 4821"
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Amount ($)</label>
+              <input id="simAmount" type="number" min="1" required placeholder="2500" value="3200"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Hour (0–23)</label>
+              <input id="simHour" type="number" min="0" max="23" required value="2"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Location</label>
+              <select id="simLocation"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <option value="Home City">Home City</option>
+                <option value="Foreign / Unusual">Foreign / Unusual</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Txns in Last 1 Hr</label>
+              <input id="simVelocity" type="number" min="1" max="50" required value="4"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full bg-indigo-600 hover:bg-indigo-500 transition text-white font-medium text-sm py-2.5 rounded-lg mt-2">
+            Run Fraud Check &amp; Add
+          </button>
+        </form>
+
+        <div id="simResult" class="hidden mt-3 p-3 rounded-lg text-xs border"></div>
+      </div>
+    </section>
+
+    <!-- Transaction Table -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-sm font-semibold text-slate-200">Transaction Monitoring Log</h2>
+          <p class="text-xs text-slate-400">Filter or search flagged and verified records</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <input id="searchInput" type="text" placeholder="Search ID, card, reason..."
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          <select id="statusFilter"
+            class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="ALL">All Status</option>
+            <option value="FRAUD">Fraud Only</option>
+            <option value="SAFE">Safe Only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
+              <th class="py-3 px-3">Txn ID</th>
+              <th class="py-3 px-3">Card</th>
+              <th class="py-3 px-3">Amount</th>
+              <th class="py-3 px-3">Location</th>
+              <th class="py-3 px-3">Hour</th>
+              <th class="py-3 px-3">Risk Score</th>
+              <th class="py-3 px-3">Status</th>
+              <th class="py-3 px-3">Reason</th>
+            </tr>
+          </thead>
+          <tbody id="txnTableBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
 
   <script>
-    const historyKey = "credit_risk_history_v1";
+    const defaultData = [
+      { id: "TXN-1001", card: "**** 4512", amount: 120, location: "Home City", hour: 14, risk: 10, status: "SAFE", reason: "Normal activity" },
+      { id: "TXN-1002", card: "**** 8821", amount: 4850, location: "Foreign / Unusual", hour: 2, risk: 92, status: "FRAUD", reason: "High amount + Odd hour + Foreign location" },
+      { id: "TXN-1003", card: "**** 3094", amount: 65, location: "Home City", hour: 11, risk: 5, status: "SAFE", reason: "Normal activity" },
+      { id: "TXN-1004", card: "**** 7741", amount: 2900, location: "Home City", hour: 3, risk: 75, status: "FRAUD", reason: "Unusual late-night high spend" },
+      { id: "TXN-1005", card: "**** 4512", amount: 340, location: "Home City", hour: 18, risk: 15, status: "SAFE", reason: "Normal activity" },
+      { id: "TXN-1006", card: "**** 1190", amount: 5200, location: "Foreign / Unusual", hour: 1, risk: 96, status: "FRAUD", reason: "High velocity + Foreign location" },
+      { id: "TXN-1007", card: "**** 6602", amount: 890, location: "Home City", hour: 16, risk: 25, status: "SAFE", reason: "Normal activity" },
+      { id: "TXN-1008", card: "**** 9012", amount: 1750, location: "Foreign / Unusual", hour: 22, risk: 68, status: "FRAUD", reason: "Foreign location anomaly" }
+    ];
 
-    function renderHistory() {
-      const items = JSON.parse(localStorage.getItem(historyKey) || "[]");
-      const box = document.getElementById("historyList");
-      if (!items.length) { box.textContent = "No assessments yet."; return; }
-      box.innerHTML = items.map(i =>
-        `<div class="history-item"><strong>${i.name}</strong> • ₹${Number(i.loan).toLocaleString("en-IN")} • <strong>${i.risk}</strong> (${i.score}/100)</div>`
-      ).join("");
+    let transactions = [...defaultData];
+    let statusChart = null;
+    let amountChart = null;
+
+    function formatCurrency(num) {
+      return "$" + Number(num).toLocaleString();
     }
 
-    document.getElementById("loanForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById("submitBtn");
-      btn.textContent = "Assessing..."; btn.disabled = true;
+    function updateKPIs() {
+      const total = transactions.length;
+      const frauds = transactions.filter(t => t.status === "FRAUD");
+      const safeCount = total - frauds.length;
+      const rate = total ? ((frauds.length / total) * 100).toFixed(1) : 0;
+      const flaggedAmt = frauds.reduce((sum, t) => sum + Number(t.amount || 0), 0);
 
-      const payload = {
-        full_name: document.getElementById("full_name").value,
-        age: Number(document.getElementById("age").value),
-        annual_income: Number(document.getElementById("annual_income").value),
-        employment_type: document.getElementById("employment_type").value,
-        loan_amount: Number(document.getElementById("loan_amount").value),
-        loan_term_months: Number(document.getElementById("loan_term_months").value),
-        credit_score: Number(document.getElementById("credit_score").value),
-        existing_debt: Number(document.getElementById("existing_debt").value),
-        dependents: Number(document.getElementById("dependents").value),
+      document.getElementById("kpiTotal").textContent = total;
+      document.getElementById("kpiSafe").textContent = safeCount;
+      document.getElementById("kpiFraud").textContent = frauds.length;
+      document.getElementById("kpiRate").textContent = rate + "%";
+      document.getElementById("kpiAmount").textContent = formatCurrency(flaggedAmt);
+    }
+
+    function updateCharts() {
+      const fraudCount = transactions.filter(t => t.status === "FRAUD").length;
+      const safeCount = transactions.length - fraudCount;
+
+      if (statusChart) statusChart.destroy();
+      statusChart = new Chart(document.getElementById("statusChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Safe", "Fraud"],
+          datasets: [{
+            data: [safeCount, fraudCount],
+            backgroundColor: ["#10b981", "#f43f5e"],
+            borderColor: "#0f172a",
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } }
+        }
+      });
+
+      const buckets = ["<$500", "$500–$2000", ">$2000"];
+      const safeBuckets = [0, 0, 0];
+      const fraudBuckets = [0, 0, 0];
+
+      transactions.forEach(t => {
+        const amt = Number(t.amount);
+        const idx = amt < 500 ? 0 : amt <= 2000 ? 1 : 2;
+        if (t.status === "FRAUD") fraudBuckets[idx]++;
+        else safeBuckets[idx]++;
+      });
+
+      if (amountChart) amountChart.destroy();
+      amountChart = new Chart(document.getElementById("amountChart"), {
+        type: "bar",
+        data: {
+          labels: buckets,
+          datasets: [
+            { label: "Safe", data: safeBuckets, backgroundColor: "#10b981", borderRadius: 6 },
+            { label: "Fraud", data: fraudBuckets, backgroundColor: "#f43f5e", borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+            y: { ticks: { color: "#94a3b8", precision: 0 }, grid: { color: "#1e293b" } }
+          },
+          plugins: { legend: { labels: { color: "#cbd5e1" } } }
+        }
+      });
+    }
+
+    function renderTable() {
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const filter = document.getElementById("statusFilter").value;
+      const tbody = document.getElementById("txnTableBody");
+
+      const filtered = transactions.filter(t => {
+        const matchesStatus = filter === "ALL" || t.status === filter;
+        const text = `${t.id} ${t.card} ${t.location} ${t.reason}`.toLowerCase();
+        return matchesStatus && text.includes(search);
+      });
+
+      tbody.innerHTML = filtered.map(t => {
+        const isFraud = t.status === "FRAUD";
+        const badge = isFraud
+          ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">FRAUD</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">SAFE</span>`;
+
+        const barColor = t.risk >= 60 ? "bg-rose-500" : t.risk >= 35 ? "bg-amber-500" : "bg-emerald-500";
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-3 px-3 font-mono text-xs text-slate-300">${t.id}</td>
+            <td class="py-3 px-3 text-slate-200">${t.card}</td>
+            <td class="py-3 px-3 font-medium text-white">${formatCurrency(t.amount)}</td>
+            <td class="py-3 px-3 text-slate-300">${t.location}</td>
+            <td class="py-3 px-3 text-slate-400">${String(t.hour).padStart(2, "0")}:00</td>
+            <td class="py-3 px-3">
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="${barColor} h-full" style="width: ${Math.min(100, t.risk)}%"></div>
+                </div>
+                <span class="text-xs text-slate-400">${t.risk}%</span>
+              </div>
+            </td>
+            <td class="py-3 px-3">${badge}</td>
+            <td class="py-3 px-3 text-xs text-slate-400">${t.reason}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function refreshAll() {
+      updateKPIs();
+      updateCharts();
+      renderTable();
+    }
+
+    // Live Simulator
+    document.getElementById("simForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const card = document.getElementById("simCard").value.trim() || "**** 0000";
+      const amount = Number(document.getElementById("simAmount").value);
+      const hour = Number(document.getElementById("simHour").value);
+      const location = document.getElementById("simLocation").value;
+      const velocity = Number(document.getElementById("simVelocity").value);
+
+      let risk = 5;
+      const reasons = [];
+
+      if (amount > 2000) { risk += 40; reasons.push("High amount"); }
+      if (hour >= 0 && hour <= 5) { risk += 25; reasons.push("Late-night hour"); }
+      if (location !== "Home City") { risk += 30; reasons.push("Unusual location"); }
+      if (velocity >= 3) { risk += 25; reasons.push("High txn velocity"); }
+
+      risk = Math.min(99, risk);
+      const isFraud = risk >= 55;
+      const newTxn = {
+        id: "TXN-" + (1001 + transactions.length),
+        card,
+        amount,
+        location,
+        hour,
+        risk,
+        status: isFraud ? "FRAUD" : "SAFE",
+        reason: reasons.length ? reasons.join(" + ") : "Normal activity"
       };
 
-      try {
-        const res = await fetch("/api/assess", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Request failed");
+      transactions.unshift(newTxn);
+      refreshAll();
 
-        const f = data.financials;
-        const flagsHtml = f.policy_passed
-          ? `<div class="ok">All banking policy guardrails passed.</div>`
-          : f.policy_flags.map(msg => `<div class="flag">${msg}</div>`).join("");
-
-        document.getElementById("resultBody").innerHTML = `
-          <span class="badge ${data.risk_level}">${data.risk_level} Risk</span>
-          <span style="margin-left:10px;color:var(--muted)">Score: <strong>${data.risk_score}/100</strong></span>
-          <div class="metrics">
-            <div class="metric-box"><small>Est. EMI</small><strong>₹${f.monthly_emi.toLocaleString("en-IN")}</strong></div>
-            <div class="metric-box"><small>Debt-to-Income</small><strong>${f.dti_percent}%</strong></div>
-            <div class="metric-box"><small>Loan-to-Income</small><strong>${f.lti_ratio}x</strong></div>
-          </div>
-          ${flagsHtml}
-          <p style="font-size:0.9rem; line-height:1.45; margin-top:12px;">${data.recommendation}</p>
-        `;
-
-        const prev = JSON.parse(localStorage.getItem(historyKey) || "[]");
-        prev.unshift({ name: payload.full_name, loan: payload.loan_amount, risk: data.risk_level, score: data.risk_score });
-        localStorage.setItem(historyKey, JSON.stringify(prev.slice(0, 6)));
-        renderHistory();
-      } catch (err) {
-        document.getElementById("resultBody").innerHTML = `<div class="flag">${err.message}</div>`;
-      } finally {
-        btn.textContent = "Assess Credit Risk"; btn.disabled = false;
+      const box = document.getElementById("simResult");
+      box.classList.remove("hidden", "bg-rose-500/10", "border-rose-500/30", "text-rose-300", "bg-emerald-500/10", "border-emerald-500/30", "text-emerald-300");
+      if (isFraud) {
+        box.classList.add("bg-rose-500/10", "border-rose-500/30", "text-rose-300");
+        box.textContent = `FRAUD ALERT (${risk}% risk): ${newTxn.reason}`;
+      } else {
+        box.classList.add("bg-emerald-500/10", "border-emerald-500/30", "text-emerald-300");
+        box.textContent = `SAFE TRANSACTION (${risk}% risk): Verified normal activity.`;
       }
     });
 
-    renderHistory();
+    // CSV / JSON Upload
+    document.getElementById("fileInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const text = evt.target.result.trim();
+        try {
+          if (file.name.endsWith(".json")) {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) transactions = parsed;
+          } else {
+            const lines = text.split(/\r?\n/).filter(Boolean);
+            const headers = lines[0].split(",").map(h => h.trim().toLowerCase());
+            transactions = lines.slice(1).map((line, i) => {
+              const cols = line.split(",").map(c => c.trim());
+              const obj = {};
+              headers.forEach((h, idx) => obj[h] = cols[idx]);
+              const statusRaw = (obj.status || "SAFE").toUpperCase();
+              return {
+                id: obj.id || `TXN-${1001 + i}`,
+                card: obj.card || "**** 0000",
+                amount: Number(obj.amount || 0),
+                location: obj.location || "Home City",
+                hour: Number(obj.hour || 12),
+                risk: Number(obj.risk || (statusRaw === "FRAUD" ? 85 : 10)),
+                status: statusRaw.includes("FRAUD") ? "FRAUD" : "SAFE",
+                reason: obj.reason || (statusRaw.includes("FRAUD") ? "Flagged by OOPS rule engine" : "Normal activity")
+              };
+            });
+          }
+          refreshAll();
+        } catch (err) {
+          alert("Could not parse file. Ensure valid JSON array or CSV with headers: id,card,amount,location,hour,risk,status,reason");
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      transactions = [...defaultData];
+      refreshAll();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderTable);
+    document.getElementById("statusFilter").addEventListener("change", renderTable);
+
+    refreshAll();
   </script>
 </body>
 </html>
